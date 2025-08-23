@@ -32,7 +32,7 @@ export const saveLogHistory: RequestHandler = async (
   }
 
   try {
-    // Create Log Data Object
+    //  Log Data Object
     const logData = {
       input: req.body.naturalLanguageQuery || 'No input provided',
       output: res.locals.databaseQuery || 'No output provided',
@@ -41,7 +41,7 @@ export const saveLogHistory: RequestHandler = async (
       created_at: new Date().toISOString(),
     };
 
-    // Attempt to call logging - non blocking
+    // Attempt to save log 
     saveNewLog(logData);
 
     return next();
@@ -83,73 +83,10 @@ async function saveNewLog(logData: {
     ];
 
     const result = await pool.query(insertQuery, values);
-    
-    console.log('  ✅ [Logging Controller] Log saved with ID:', result.rows[0]?.id);
-    
+
   } catch (error) {
     console.error('  ❌ [Logging Controller] Failed to save log:', error);
-    // Don't throw - logging should be non-blocking
+    
   }
 }
 
-// Get recent logs for debugging/monitoring
-export const getRecentLogs: RequestHandler = async (_req, res, next) => {
-  try {
-    console.log('\n📋 [Logging Controller] Getting recent logs');
-    
-    const query = `
-      SELECT id, input, output, prompt, db_result, created_at 
-      FROM public.logs 
-      ORDER BY created_at DESC 
-      LIMIT 50;
-    `;
-    
-    const result = await pool.query(query);
-    
-    console.log('  ✅ [Logging Controller] Found', result.rows.length, 'logs');
-    
-    res.locals.recentLogs = result.rows;
-    return next();
-    
-  } catch (error) {
-    console.error('  ❌ [Logging Controller] Failed to fetch logs:', error);
-    const serverError: ServerError = {
-      log: `Error fetching logs: ${error}`,
-      status: 500,
-      message: { err: 'Failed to fetch logs' },
-    };
-    return next(serverError);
-  }
-};
-
-// Get log statistics
-export const getLogStats: RequestHandler = async (_req, res, next) => {
-  try {
-    console.log('\n📊 [Logging Controller] Getting stats');
-    
-    const query = `
-      SELECT 
-        COUNT(*) as total_logs,
-        COUNT(CASE WHEN created_at > NOW() - INTERVAL '24 hours' THEN 1 END) as logs_24h,
-        COUNT(CASE WHEN created_at > NOW() - INTERVAL '7 days' THEN 1 END) as logs_7d,
-        AVG(LENGTH(output)) as avg_query_length
-      FROM public.logs;
-    `;
-    
-    const result = await pool.query(query);
-    
-    console.log('  ✅ [Logging Controller] Stats retrieved');
-    
-    res.locals.logStats = result.rows[0];
-    return next();
-    
-  } catch (error) {
-    console.error('  ❌ [Logging Controller] Failed to get stats:', error);
-    const serverError: ServerError = {
-      log: `Error fetching log stats: ${error}`,
-      status: 500,
-      message: { err: 'Failed to fetch log statistics' },
-    };
-    return next(serverError);
-  }
-};

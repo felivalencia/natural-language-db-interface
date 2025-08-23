@@ -1,6 +1,6 @@
+import OpenAI from 'openai';
 import { queryOpenAI } from './openaiController';
 import { Request, Response, NextFunction } from 'express';
-import OpenAI from 'openai';
 
 jest.mock('openai', () => {
   const mOpenAI = {

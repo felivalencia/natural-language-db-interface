@@ -15,9 +15,10 @@ export const queryStarWarsDatabase: RequestHandler = async (
   res,
   next
 ) => {
-  console.log('\n💾 [DB Controller] Executing database query');
+  console.log('\n [DB Controller] Executing database query');
   
   const { databaseQuery } = res.locals;
+
   if (!databaseQuery) {
     console.log('  ❌ [DB Controller] No SQL query received');
     const error: ServerError = {
@@ -27,7 +28,6 @@ export const queryStarWarsDatabase: RequestHandler = async (
     };
     return next(error);
   }
-
   // Check if query is a SELECT statement
   if (!databaseQuery.trim().toUpperCase().startsWith('SELECT')) {
     console.log('  ❌ [DB Controller] Non-SELECT query blocked');
@@ -39,12 +39,10 @@ export const queryStarWarsDatabase: RequestHandler = async (
     return next(error);
   }
 
-
   try {
     const result = await pool.query(databaseQuery);
-    
-    console.log('  ✅ [DB Controller] Query successful - found', result.rows.length, 'results');
-    
+  
+    console.log('   [DB Controller] Query successful - found', result.rows.length, 'results');
     res.locals.databaseQueryResult = result.rows;
     return next();
   } catch (error) {
