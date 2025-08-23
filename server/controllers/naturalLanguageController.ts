@@ -6,7 +6,7 @@ export const parseNaturalLanguageQuery: RequestHandler = async (
   res,
   next
 ) => {
-  console.log('\n🎯 [NL Controller] Parsing natural language query');
+  console.log('\n [NL Controller] Parsing natural language query');
   
   if (!req.body.naturalLanguageQuery) {
     console.log('  ❌ [NL Controller] No query provided');
@@ -30,7 +30,7 @@ export const parseNaturalLanguageQuery: RequestHandler = async (
     return next(error);
   }
 
-  console.log('  ✅ [NL Controller] Query parsed:', naturalLanguageQuery);
+  console.log('   [NL Controller] Query parsed:', naturalLanguageQuery);
   res.locals.naturalLanguageQuery = naturalLanguageQuery;
   return next();
 };

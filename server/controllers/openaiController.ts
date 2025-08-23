@@ -1,5 +1,5 @@
-import { RequestHandler } from 'express';
 import OpenAI from 'openai';
+import { RequestHandler } from 'express';
 import { ServerError } from '../types';
 import { STARWARS_DB_SCHEMA } from '../starwars-schema.js';
 
@@ -7,9 +7,17 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
-/**
- * SQL generation instructions for prompt engineering
- */
+
+
+function cleanSqlQuery(response: string): string {
+  return response
+  .replace(/```sql\n?/gi, '') // Remove ```sql
+  .replace(/```\n?/g, '') // Remove closing ```
+  .replace(/^\s*sql\s*/gi, '') // Remove leading 'sql' keyword
+  .trim(); // Remove whitespace
+}
+
+
 const SQL_GENERATION_INSTRUCTIONS = `You are a SQL query generator for a Star Wars database. Convert natural language queries into valid PostgreSQL SQL queries.
 
 CRITICAL RULES:
@@ -26,20 +34,8 @@ CORRECT EXAMPLES:
 - "Show me all droids" → SELECT p.name FROM public.people p JOIN public.species s ON p.species_id = s._id WHERE s.name = 'Droid';
 - "What planet is Luke from?" → SELECT pl.name FROM public.planets pl JOIN public.people p ON pl._id = p.homeworld_id WHERE p.name = 'Luke Skywalker';`;
 
-/**
- * Cleans OpenAI response to extract pure SQL query
- * Removes markdown code blocks and extra formatting
- */
-function cleanSqlQuery(response: string): string {
-  return response
-    .replace(/```sql\n?/gi, '') // Remove ```sql
-    .replace(/```\n?/g, '') // Remove closing ```
-    .replace(/^\s*sql\s*/gi, '') // Remove leading 'sql' keyword
-    .trim(); // Remove whitespace
-}
-
 export const queryOpenAI: RequestHandler = async (_req, res, next) => {
-  console.log('\n🤖 [OpenAI Controller] Generating SQL with AI');
+  console.log('\n [OpenAI Controller] Generating SQL with AI');
   
   const { naturalLanguageQuery } = res.locals;
   if (!naturalLanguageQuery) {
@@ -52,7 +48,7 @@ export const queryOpenAI: RequestHandler = async (_req, res, next) => {
     return next(error);
   }
 
-  console.log('  📝 [OpenAI Controller] Query:', naturalLanguageQuery);
+  console.log('   [OpenAI Controller] Query:', naturalLanguageQuery);
 
   try {
     // Construct the system prompt by combining instructions + schema
@@ -85,19 +81,10 @@ ${STARWARS_DB_SCHEMA}`;
 
     const rawResponse = completion.choices[0]?.message?.content?.trim();
     const logprobs = completion.choices[0]?.logprobs;
-    
-    // Log the top logprobs if available
-    if (logprobs && logprobs.content) {
-      console.log('  📊 [OpenAI Controller] Top LogProbs:');
-      logprobs.content.slice(0, 3).forEach((token, i) => {
-        console.log(`    Token ${i + 1}: "${token.token}" (prob: ${Math.exp(token.logprob).toFixed(3)})`);
-        if (token.top_logprobs && token.top_logprobs.length > 0) {
-          token.top_logprobs.forEach((topToken, j) => {
-            console.log(`      Alt ${j + 1}: "${topToken.token}" (prob: ${Math.exp(topToken.logprob).toFixed(3)})`);
-          });
-        }
-      });
-    }
+
+    // Log the top logprobs if available (simple dump)
+
+    console.log('   [OpenAI Controller] Top LogProbs:', JSON.stringify(logprobs?.content?.slice(0, 3), null, 2));
 
     if (!rawResponse) {
       console.log('  ❌ [OpenAI Controller] Empty AI response');
@@ -111,19 +98,8 @@ ${STARWARS_DB_SCHEMA}`;
 
     // Clean the response to remove markdown formatting
     const cleanedSqlQuery = cleanSqlQuery(rawResponse);
-    console.log('  🧠 [OpenAI Controller] Generated SQL:', cleanedSqlQuery);
+    console.log('   [OpenAI Controller] Generated SQL:', cleanedSqlQuery);
 
-    if (!cleanedSqlQuery) {
-      console.log('  ❌ [OpenAI Controller] Invalid SQL generated');
-      const error: ServerError = {
-        log: 'Failed to extract valid SQL from OpenAI response',
-        status: 500,
-        message: { err: 'Failed to generate valid SQL query' },
-      };
-      return next(error);
-    }
-
-    console.log('  ✅ [OpenAI Controller] SQL ready for execution');
     res.locals.databaseQuery = cleanedSqlQuery;
     return next();
   } catch (error) {
