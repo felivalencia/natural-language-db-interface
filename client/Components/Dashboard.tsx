@@ -29,7 +29,7 @@ const Dashboard = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ naturalLanguageQuery }),
+        body: JSON.stringify({ naturalLanguageQuery })
       });
 
       if (converterResponse.status !== 200) {

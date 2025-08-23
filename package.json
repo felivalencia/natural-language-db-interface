@@ -5,8 +5,11 @@
   "main": "./client/index.ts",
   "type": "module",
   "scripts": {
+    "prestart": "pkill -f 'server.ts' || true && pkill -f 'webpack-dev-server' || true && lsof -ti:3000 | xargs kill -9 2>/dev/null || true && lsof -ti:8080 | xargs kill -9 2>/dev/null || true",
     "start": "nodemon --exec node --no-warnings=ExperimentalWarning --loader ts-node/esm ./server/server.ts & webpack-dev-server --hot --progress --color",
-    "test": "jest"
+    "dev": "npm run prestart && npm start",
+    "test": "jest",
+    "qc": "jest server/qc.test.ts"
   },
   "keywords": [],
   "author": "",
