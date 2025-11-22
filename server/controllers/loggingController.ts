@@ -90,3 +90,30 @@ async function saveNewLog(logData: {
   }
 }
 
+export const getLogs: RequestHandler = async (_req, res, next) => {
+  try {
+    console.log('\n📋 [Logging Controller] Fetching logs');
+    
+    const query = `
+      SELECT id, input, output, prompt, db_result, created_at
+      FROM public.logs
+      ORDER BY created_at DESC
+      LIMIT 100;
+    `;
+    
+    const result = await pool.query(query);
+    
+    console.log(`   [Logging Controller] Found ${result.rows.length} logs`);
+    
+    res.status(200).json(result.rows);
+  } catch (error) {
+    console.error('  ❌ [Logging Controller] Failed to fetch logs:', error);
+    const serverError: ServerError = {
+      log: `getLogs: ${error}`,
+      status: 500,
+      message: { err: 'An error occurred while fetching logs' },
+    };
+    return next(serverError);
+  }
+};
+

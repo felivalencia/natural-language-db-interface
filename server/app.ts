@@ -3,9 +3,9 @@ import cors from 'cors';
 import 'dotenv/config';
 
 import { parseNaturalLanguageQuery } from './controllers/naturalLanguageController.js';
-import { queryOpenAI } from './controllers/openaiController.js';
+import { queryOpenAI, explainSqlQuery } from './controllers/openaiController.js';
 import { queryStarWarsDatabase } from './controllers/databaseController.js';
-import { saveLogHistory} from './controllers/loggingController.js';
+import { saveLogHistory, getLogs } from './controllers/loggingController.js';
 
 import { ServerError } from './types';
 
@@ -28,6 +28,9 @@ app.post('/api',
   }
 );
 
+app.get('/api/logs', getLogs);
+
+app.post('/api/explain', explainSqlQuery);
 
 const errorHandler: ErrorRequestHandler = (
   err: ServerError,

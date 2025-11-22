@@ -128,6 +128,41 @@ td {
   background-color: #111722;
 }
 
+/* Tabs Styles */
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #202833;
+}
+
+.tab {
+  background-color: transparent;
+  color: #707b94;
+  border: none;
+  padding: 12px 24px;
+  font-size: 1rem;
+  cursor: pointer;
+  border-radius: 0;
+  transition: all 0.3s;
+  border-bottom: 3px solid transparent;
+}
+
+.tab:hover {
+  color: #d3e7ff;
+  background-color: transparent;
+  transform: none;
+}
+
+.tab.active {
+  color: #63a4ff;
+  border-bottom: 3px solid #246aff;
+}
+
+.logs-container {
+  margin-top: 20px;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
   .container {
