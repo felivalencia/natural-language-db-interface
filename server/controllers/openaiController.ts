@@ -83,7 +83,7 @@ ${STARWARS_DB_SCHEMA}`;
     const rawResponse = completion.choices[0]?.message?.content?.trim();
     const logprobs = completion.choices[0]?.logprobs;
 
-    // Log the top logprobs if available (without bytes)
+    // Log the top logprobs
     console.log('   [OpenAI Controller] Top LogProbs:', JSON.stringify(logprobs?.content?.slice(0, 3), (key, value) => key === 'bytes' ? undefined : value, 2));
 
     if (!rawResponse) {
